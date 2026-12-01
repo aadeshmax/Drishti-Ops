@@ -64,20 +64,25 @@ export default function VideoTelemetryPanel({ vision, loading }: VideoTelemetryP
   return (
     <section
       ref={panelRef}
+      aria-labelledby="vision-panel-heading"
       className="dashboard-reveal flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 dark:border-white/[0.08] dark:bg-[#2F2F2F]"
     >
       {/* Header + Edge Runtime / FPS pills */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <Compass className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
-          <h2 className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]">
+          <Compass aria-hidden="true" className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
+          <h2
+            id="vision-panel-heading"
+            className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]"
+          >
             UAV Vision &amp; Georeferencing
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div aria-live="polite" className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9F9FB] px-2.5 py-0.5 font-mono text-[11px] text-[#6E6E80] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#9B9B9F]">
             <span
+              aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full ${
                 vision ? "bg-emerald-500" : "bg-[#9B9B9F]"
               }`}
@@ -106,6 +111,7 @@ export default function VideoTelemetryPanel({ vision, loading }: VideoTelemetryP
               ref={videoRef}
               key={vision.video_url}
               poster={resolveMediaUrl("/media/annotated_keyframe.jpg")}
+              aria-label="Annotated UAV EO/IR flood surveillance video feed over Velachery, Chennai"
               autoPlay
               loop
               muted
@@ -265,24 +271,31 @@ export default function VideoTelemetryPanel({ vision, loading }: VideoTelemetryP
               <a
                 href={getGeoJsonExportUrl()}
                 download="drishti_detections.geojson"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#171717] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
+                aria-label="Export georeferenced UAV detections as GeoJSON"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#171717] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download aria-hidden="true" className="h-3.5 w-3.5" />
                 Export GeoJSON
               </a>
               <a
                 href={getCsvExportUrl()}
                 download="drishti_detections.csv"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#171717] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
+                aria-label="Export georeferenced UAV detections as CSV"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#171717] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download aria-hidden="true" className="h-3.5 w-3.5" />
                 Export CSV
               </a>
             </div>
           </div>
 
           {/* Scrollable Georeferenced Detection Feed */}
-          <div className="vision-card rounded-2xl border border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]">
+          <div
+            role="region"
+            aria-label="Georeferenced UAV detections feed"
+            tabIndex={0}
+            className="vision-card rounded-2xl border border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]"
+          >
             <div className="max-h-60 divide-y divide-[#E5E7EB] overflow-y-auto dark:divide-white/[0.06]">
               {vision.detections.map((det) => (
                 <div

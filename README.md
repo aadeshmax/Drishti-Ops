@@ -18,34 +18,34 @@
 
 ```mermaid
 flowchart LR
-    UAV["EO/IR UAV Feed + NavIC L5/S Telemetry"] --> V["Vision & Georef Engine<br/>(OpenCV + Pinhole NED + Gemini 4 Hydrogen)"]
-    SAR["Sentinel-1 Pre/Post SAR"] --> S["Spatial Router<br/>(Log-Ratio + Otsu + Shapely + Dijkstra)"]
+    UAV["EO/IR UAV Feed + NavIC L5/S Telemetry"] --> V["Vision & Georef Engine<br/>(OpenCV + Pinhole NED <10m CEP + Gemini 4 Hydrogen)"]
+    SAR["Sentinel-1 C-Band Pre/Post SAR"] --> S["Spatial Router<br/>(Log-Ratio + Otsu + Shapely + A* Rerouting)"]
     V -->|"Georeferenced Detections"| S
     V -->|"Visual Damage Report"| W["3-Agent LangGraph War Room<br/>(Groq openai/gpt-oss-120b + Open-Meteo)"]
-    S -->|"Severed Roads & Safe ETAs"| W
-    W --> UI["Tactical Command UI<br/>(React 18 + Leaflet + GSAP + Tailwind)"]
+    S -->|"Severed Roads & Safe A* ETAs"| W
+    W -->|"Checksummed $IRNSS Packets"| UI["Tactical Command UI<br/>(React 18 + Leaflet + GSAP + Tailwind)"]
 ```
 
 ---
 
-## Core Engineering Pillars
+## ISRO DMSP Digital Twin Architecture
 
 ### 1. UAV Vision & ISRO NavIC (IRNSS) L5/S Pinhole Georeferencing (`backend/modules/vision_georef.py`)
 - **Photorealistic EO/IR UAV Feed**: Synthesizes and annotates a browser-playable VP8 WebM stream (`annotated_uav.webm` with `annotated_keyframe.jpg` poster fallback) featuring muddy floodwater waves, multi-lane corridors, concrete rooftops, optical vignette, center reticle, corner-bracket bounding boxes, and a scrolling ISRO NavIC NMEA `$GNRMC` telemetry HUD (`12.9815°N 080.2180°E | ALT 120.4m | NAVIC IRNSS L5/S LOCK | 14 SATS`).
 - **3D Pinhole Ray-Ground Projection**: Projects detection pixel centroids $(u, v)$ through the inverse camera intrinsic matrix $K^{-1}$ and ZYX gimbal rotation matrix ($R_{\text{body}\to\text{NED}}$) onto the ground plane ($z = -\text{alt}_{\text{AGL}}$) to output WGS-84 coordinates.
-- **Validated Sub-10m Accuracy**: A 50-sample Monte Carlo evaluation injecting $\pm 1.5\text{ m}$ NavIC/GNSS noise and $\pm 0.5^\circ$ gimbal attitude jitter achieves **`1.99m` Mean Positioning Error** (`100%` within the `10.0m` mission target).
+- **Validated `<10m` CEP Accuracy**: A 50-sample Monte Carlo evaluation injecting $\pm 1.5\text{ m}$ NavIC/GNSS noise and $\pm 0.5^\circ$ gimbal attitude jitter achieves **`1.99m` Mean Positioning Error** (`100%` within the `10.0m` mission CEP target).
 - **Multimodal Verification & Tactical Exports**: Verifies peak-detection keyframes via **Gemini 4 Hydrogen** (`google-genai`) with an instant deterministic fallback, and exports georeferenced detections as **GeoJSON** (`/api/vision/export/geojson`) and **CSV** (`/api/vision/export/csv`).
 
-### 2. Sentinel-1 SAR Otsu Road-Severing & Tactical Routing (`backend/modules/spatial_router.py`)
-- **Multi-Temporal SAR Change Detection**: Computes pre/post Sentinel-1 backscatter log-ratio differencing ($10 \log_{10}(\sigma_{\text{post}} / \sigma_{\text{pre}})$), applies **Otsu thresholding** and morphological open/close filtering to extract flood inundation masks, and calculates polygon area and centroid metadata.
-- **Shapely Road Severing & NetworkX Dijkstra**: Intersects road network edges against SAR flood polygons and UAV `road_blocked` detections, severs inundated corridors (isolating `Z3 Pallikaranai Marsh Edge` as `boat_or_air_only`), and computes shortest safe travel-time detours from depots (`D1`, `D2`, `D3`) to reachable sectors (`Z1`, `Z2`, `Z4`).
+### 2. Sentinel-1 C-Band SAR Otsu Water-Masking & A* Road-Severing Rerouting (`backend/modules/spatial_router.py`)
+- **Multi-Temporal SAR Change Detection**: Computes pre/post Sentinel-1 C-band IW GRD backscatter log-ratio differencing ($10 \log_{10}(\sigma_{\text{post}} / \sigma_{\text{pre}})$), applies **Otsu thresholding** and morphological open/close filtering to extract flood inundation masks, and calculates polygon area and centroid metadata.
+- **Shapely Road Severing & Admissible A* Rerouting**: Intersects road network edges against SAR flood polygons and UAV `road_blocked` detections, severs inundated corridors (isolating `Z3 Pallikaranai Marsh Edge` as `boat_or_air_only`), and computes optimal minimum-ETA detours from emergency depots (`D1`, `D2`, `D3`) to reachable sectors (`Z1`, `Z2`, `Z4`) using `NetworkX` **A\* (`astar_path`)** with an admissible geodesic travel-time heuristic.
 - **Memoized Static Spatial Context**: Precomputes and caches SAR raster masks, road `LineString` geometries, and the base `NetworkX` graph via `@lru_cache` so repeated API requests execute in milliseconds.
 
-### 3. 3-Agent LangGraph War Room & NavIC Broadcast (`backend/modules/agent_warroom.py`)
+### 3. Deterministic Multi-Factor Casualty Triage & 3-Agent LangGraph War Room (`backend/modules/agent_warroom.py`)
 - **3-Node LangGraph Pipeline**:
   1. **Perception Analyst** — Fuses per-zone UAV detections, SAR flood depth, and Gemini damage reports into normalized `life_risk` and `structural_damage` scores.
-  2. **Spatial Reasoner** — Cross-references SAR-severed roads and Dijkstra ETAs to classify `boat_air_only` vs `road_detour_convoy` sectors and compute `access_isolation`.
-  3. **Dispatch Commander** — Computes strictly deterministic weighted priority scores, allocates real depot fleets (`rescue_boats`, `ambulances`, `ndrf_squads`, `supply_drones`) with **zero double-booking**, and synthesizes explainable rationales via **Groq (`openai/gpt-oss-120b`)** with instant offline fallback.
+  2. **Spatial Reasoner** — Cross-references SAR-severed roads and A* ETAs to classify `boat_air_only` vs `road_detour_convoy` sectors and compute `access_isolation`.
+  3. **Dispatch Commander** — Computes strictly deterministic weighted casualty triage scores, allocates real depot fleets (`rescue_boats`, `ambulances`, `ndrf_squads`, `supply_drones`) with **zero double-booking**, and synthesizes explainable rationales via **Groq (`openai/gpt-oss-120b`)** with instant offline fallback.
 - **Deterministic 45 / 30 / 25 Priority Formula**:
   $$\text{Priority Score} = 0.45 \times \text{Life Risk} + 0.30 \times \text{Structural Damage} + 0.25 \times \text{Access Isolation}$$
 - **ISRO NavIC Emergency Broadcast Packets**: Generates checksummed NMEA-style `$IRNSS,DMSP,...*XX` dispatch packets (XOR checksum verified) ready for one-click copy to field responders.
@@ -163,4 +163,60 @@ npm run dev
 ```bash
 python -m pytest backend/tests/test_pipeline.py -v
 cd frontend && npm run build
+```
+
+---
+
+## Sample API Payloads & Live Verification
+
+### `GET /api/health`
+```json
+{
+  "status": "ok",
+  "service": "drishti-ops",
+  "dmsp_mission_id": "ISRO-DMSP-CHN-2026-01",
+  "dmsp_sector": "Velachery-Adyar, Chennai",
+  "navic_constellation": "IRNSS L5/S-band (14 Sats)",
+  "sar_sensor": "Sentinel-1 C-band IW GRD"
+}
+```
+
+### `POST /api/mission/assess?surge=moderate`
+```json
+{
+  "dmsp_mission_id": "ISRO-DMSP-CHN-2026-01",
+  "dmsp_sector": "Velachery-Adyar, Chennai",
+  "navic_constellation": "IRNSS L5/S-band (14 Sats)",
+  "sar_sensor": "Sentinel-1 C-band IW GRD",
+  "vision": {
+    "georef_metrics": { "mean_error_m": 1.99, "within_10m_pct": 100.0, "target_m": 10.0 }
+  },
+  "spatial": {
+    "blocked_road_pct": 42.9,
+    "affected_zones": [{ "zone_id": "Z3", "access_mode": "boat_or_air_only" }]
+  },
+  "dispatch": {
+    "dispatch_orders": [
+      {
+        "zone_id": "Z3",
+        "priority_score": 99.8,
+        "assigned_depot": "Adyar Coastal Boat Base",
+        "recommended_units": ["3x Rescue Boats (D3)", "2x Supply Drones (D3)"]
+      }
+    ]
+  }
+}
+```
+
+### Live Verification Commands
+```bash
+# 1. Verify health & ISRO DMSP domain metadata
+curl -s http://localhost:8080/api/health
+
+# 2. Execute full Vision -> SAR Spatial -> LangGraph War Room assessment
+curl -s -X POST "http://localhost:8080/api/mission/assess?surge=peak"
+
+# 3. Export georeferenced detections as GeoJSON & CSV
+curl -s "http://localhost:8080/api/vision/export/geojson?min_confidence=0.8" -o detections.geojson
+curl -s "http://localhost:8080/api/vision/export/csv" -o detections.csv
 ```

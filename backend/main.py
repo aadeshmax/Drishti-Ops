@@ -10,7 +10,7 @@ import os
 import sys
 import urllib.parse
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import Body, FastAPI, HTTPException, Query, Request
@@ -18,8 +18,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, JsonValue
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
@@ -44,6 +45,22 @@ FRONTEND_DIST_DIR = (BASE_DIR.parent / "frontend" / "dist").resolve()
 load_dotenv(BASE_DIR / ".env")
 
 AllowedSurge = Literal["moderate", "peak"]
+
+DEFAULT_MC_SAMPLES = 50
+MIN_MC_SAMPLES = 10
+MAX_MC_SAMPLES = 500
+MODERATE_SURGE_M = 1.2
+PEAK_SURGE_M = 2.4
+MAX_SURGE_M = 5.0
+MIN_DEPTH_SCALE = 0.25
+SURGE_AREA_EXPONENT = 0.8
+
+DMSP_METADATA: dict[str, str] = {
+    "dmsp_mission_id": "ISRO-DMSP-CHN-2026-01",
+    "dmsp_sector": "Velachery-Adyar, Chennai",
+    "navic_constellation": "IRNSS L5/S-band (14 Sats)",
+    "sar_sensor": "Sentinel-1 C-band IW GRD",
+}
 
 _ALLOWED_DATA_EXTENSIONS: frozenset[str] = frozenset(
     {".mp4", ".webm", ".jpg", ".jpeg", ".png", ".json", ".geojson", ".csv"}
@@ -100,7 +117,7 @@ if (FRONTEND_DIST_DIR / "assets").is_dir():
         name="frontend-assets",
     )
 
-_MISSION_CACHE: dict[str, Any] = {
+_MISSION_CACHE: dict[str, VisionResponse | SpatialResponse | DispatchResponse | None] = {
     "vision": None,
     "spatial": None,
     "dispatch": None,
@@ -122,23 +139,45 @@ def _contains_traversal_or_dotfile(raw_target: str) -> bool:
     return False
 
 
-@app.middleware("http")
-async def security_and_traversal_guard(request: Request, call_next: Any) -> Response:
-    """Enforce raw-URI traversal blocking and attach hardened security response headers."""
-    raw_path_bytes: bytes = request.scope.get("raw_path") or b""
-    raw_path = raw_path_bytes.decode("latin-1", errors="ignore") or request.url.path
+class SecurityAndTraversalMiddleware:
+    """Pure ASGI middleware enforcing raw-URI traversal blocking and security response headers."""
 
-    if _contains_traversal_or_dotfile(raw_path) or _contains_traversal_or_dotfile(request.url.path):
-        return JSONResponse(
-            status_code=403,
-            content={"detail": "Access denied: path traversal or hidden file access is forbidden."},
-            headers=_SECURITY_HEADERS,
-        )
+    def __init__(self, app: ASGIApp) -> None:
+        """Wrap downstream ASGI application."""
+        self.app = app
 
-    response: Response = await call_next(request)
-    for header_key, header_val in _SECURITY_HEADERS.items():
-        response.headers.setdefault(header_key, header_val)
-    return response
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        raw_path_bytes: bytes = scope.get("raw_path") or b""
+        path_str: str = scope.get("path") or ""
+        raw_path = raw_path_bytes.decode("latin-1", errors="ignore") or path_str
+
+        if _contains_traversal_or_dotfile(raw_path) or _contains_traversal_or_dotfile(path_str):
+            response = JSONResponse(
+                status_code=403,
+                content={"detail": "Access denied: path traversal or hidden file access is forbidden."},
+                headers=_SECURITY_HEADERS,
+            )
+            await response(scope, receive, send)
+            return
+
+        async def send_with_security_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                raw_headers = list(message.get("headers", []))
+                existing = {k.lower() for k, _ in raw_headers}
+                for key, val in _SECURITY_HEADERS.items():
+                    if key.lower().encode("latin-1") not in existing:
+                        raw_headers.append((key.encode("latin-1"), val.encode("latin-1")))
+                message = {**message, "headers": raw_headers}
+            await send(message)
+
+        await self.app(scope, receive, send_with_security_headers)
+
+
+app.add_middleware(SecurityAndTraversalMiddleware)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -219,18 +258,29 @@ def _apply_surge_scaling(
     if surge == "moderate" and surge_m is None:
         return spatial
 
-    effective_surge_m = surge_m if surge_m is not None else (2.4 if surge == "peak" else 1.2)
-    depth_scale = max(0.25, effective_surge_m / 1.2)
-    area_scale = round(depth_scale ** 0.8, 3)
+    effective_surge_m = (
+        surge_m
+        if surge_m is not None
+        else (PEAK_SURGE_M if surge == "peak" else MODERATE_SURGE_M)
+    )
+    depth_scale = max(MIN_DEPTH_SCALE, effective_surge_m / MODERATE_SURGE_M)
+    area_scale = round(depth_scale ** SURGE_AREA_EXPONENT, 3)
 
-    scaled_features: list[dict[str, Any]] = []
-    for feat in spatial.sar_flood_geojson.get("features", []):
-        props = dict(feat.get("properties", {}))
-        if "area_km2" in props and isinstance(props["area_km2"], (int, float)):
-            props["area_km2"] = round(float(props["area_km2"]) * area_scale, 3)
-        if "water_depth_est_m" in props and isinstance(props["water_depth_est_m"], (int, float)):
-            props["water_depth_est_m"] = round(float(props["water_depth_est_m"]) * depth_scale, 2)
-        scaled_features.append({**feat, "properties": props})
+    scaled_features: list[JsonValue] = []
+    raw_features = spatial.sar_flood_geojson.get("features", [])
+    if isinstance(raw_features, list):
+        for feat in raw_features:
+            if not isinstance(feat, dict):
+                continue
+            raw_props = feat.get("properties")
+            props: dict[str, JsonValue] = dict(raw_props) if isinstance(raw_props, dict) else {}
+            if isinstance(props.get("area_km2"), (int, float)):
+                props["area_km2"] = round(float(props["area_km2"]) * area_scale, 3)  # type: ignore[arg-type]
+            if isinstance(props.get("water_depth_est_m"), (int, float)):
+                props["water_depth_est_m"] = round(
+                    float(props["water_depth_est_m"]) * depth_scale, 2  # type: ignore[arg-type]
+                )
+            scaled_features.append({**feat, "properties": props})
 
     return spatial.model_copy(
         update={
@@ -243,41 +293,45 @@ def _apply_surge_scaling(
 
 
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    """Liveness and readiness probe for Google Cloud Run and automated checks."""
-    return {"status": "ok", "service": "drishti-ops"}
+async def health() -> dict[str, str]:
+    """Liveness and readiness probe with ISRO DMSP & NavIC telemetry metadata."""
+    return {
+        "status": "ok",
+        "service": "drishti-ops",
+        **DMSP_METADATA,
+    }
 
 
 @app.get("/data/{file_path:path}", include_in_schema=False)
-def serve_data_artifact(file_path: str) -> FileResponse:
+async def serve_data_artifact(file_path: str) -> FileResponse:
     """Serve allowed mission data/media files with strict path-traversal protection."""
     return _serve_safe_data_file(file_path)
 
 
 @app.get("/media/{file_path:path}", include_in_schema=False)
-def serve_media_artifact(file_path: str) -> FileResponse:
+async def serve_media_artifact(file_path: str) -> FileResponse:
     """Serve annotated UAV WebM/MP4 streams and JPEG keyframes with path-traversal protection."""
     return _serve_safe_data_file(file_path)
 
 
 @app.post("/api/vision/run", response_model=VisionResponse)
-def vision_run(
+async def vision_run(
     sample_count: int = Query(
-        default=50,
-        ge=10,
-        le=500,
+        default=DEFAULT_MC_SAMPLES,
+        ge=MIN_MC_SAMPLES,
+        le=MAX_MC_SAMPLES,
         description="Monte Carlo georeferencing sample count (10-500)",
     ),
 ) -> VisionResponse:
     """Execute UAV pinhole georeferencing, Monte Carlo accuracy validation, and Gemini verification."""
     vision = run_vision_georef(sample_count=sample_count)
-    if sample_count == 50:
+    if sample_count == DEFAULT_MC_SAMPLES:
         _MISSION_CACHE["vision"] = vision
     return vision
 
 
 @app.get("/api/vision/export/geojson")
-def vision_export_geojson(
+async def vision_export_geojson(
     min_confidence: float = Query(
         default=0.0,
         ge=0.0,
@@ -292,15 +346,25 @@ def vision_export_geojson(
     ),
 ) -> Response:
     """Export georeferenced UAV detections as a RFC 7946 GeoJSON FeatureCollection."""
-    vision: VisionResponse = _MISSION_CACHE.get("vision") or run_vision_georef()
+    cached_vision = _MISSION_CACHE.get("vision")
+    vision: VisionResponse = (
+        cached_vision if isinstance(cached_vision, VisionResponse) else run_vision_georef()
+    )
     _MISSION_CACHE["vision"] = vision
 
-    features = [
-        feat
-        for feat in vision.geojson.get("features", [])
-        if float(feat.get("properties", {}).get("confidence", 0.0)) >= min_confidence
-        and (zone_id is None or feat.get("properties", {}).get("zone_id") == zone_id)
-    ]
+    raw_features = vision.geojson.get("features", [])
+    features: list[JsonValue] = []
+    if isinstance(raw_features, list):
+        for feat in raw_features:
+            if not isinstance(feat, dict):
+                continue
+            props = feat.get("properties")
+            if not isinstance(props, dict):
+                continue
+            conf_raw = props.get("confidence", 0.0)
+            conf = float(conf_raw) if isinstance(conf_raw, (int, float)) else 0.0
+            if conf >= min_confidence and (zone_id is None or props.get("zone_id") == zone_id):
+                features.append(feat)
     payload = json.dumps({"type": "FeatureCollection", "features": features}, indent=2)
     return Response(
         content=payload,
@@ -310,7 +374,7 @@ def vision_export_geojson(
 
 
 @app.get("/api/vision/export/csv")
-def vision_export_csv(
+async def vision_export_csv(
     min_confidence: float = Query(
         default=0.0,
         ge=0.0,
@@ -328,7 +392,10 @@ def vision_export_csv(
     if min_confidence == 0.0 and zone_id is None:
         csv_text = export_detections_csv()
     else:
-        vision: VisionResponse = _MISSION_CACHE.get("vision") or run_vision_georef()
+        cached_vision = _MISSION_CACHE.get("vision")
+        vision: VisionResponse = (
+            cached_vision if isinstance(cached_vision, VisionResponse) else run_vision_georef()
+        )
         _MISSION_CACHE["vision"] = vision
         buf = io.StringIO()
         writer = csv.writer(buf)
@@ -360,8 +427,8 @@ def vision_export_csv(
 
 
 @app.post("/api/spatial/run", response_model=SpatialResponse)
-def spatial_run(
-    detections: list[DetectionRecord] | None = Body(default=None, max_length=500),
+async def spatial_run(
+    detections: list[DetectionRecord] | None = Body(default=None, max_length=MAX_MC_SAMPLES),
     surge: AllowedSurge = Query(
         default="moderate",
         description="Flood surge preset: moderate (+1.2m) or peak (+2.4m)",
@@ -369,13 +436,16 @@ def spatial_run(
     surge_m: float | None = Query(
         default=None,
         ge=0.0,
-        le=5.0,
+        le=MAX_SURGE_M,
         description="Optional flood surge override in meters [0.0, 5.0]",
     ),
 ) -> SpatialResponse:
-    """Run Sentinel-1 SAR Otsu change detection, Shapely road severing, and Dijkstra routing."""
+    """Run Sentinel-1 SAR Otsu change detection, Shapely road severing, and A* routing."""
     if detections is None:
-        vision: VisionResponse = _MISSION_CACHE.get("vision") or run_vision_georef()
+        cached_vision = _MISSION_CACHE.get("vision")
+        vision: VisionResponse = (
+            cached_vision if isinstance(cached_vision, VisionResponse) else run_vision_georef()
+        )
         _MISSION_CACHE["vision"] = vision
         detections = vision.detections
 
@@ -385,7 +455,7 @@ def spatial_run(
 
 
 @app.post("/api/dispatch/run", response_model=DispatchResponse)
-def dispatch_run(
+async def dispatch_run(
     payload: DispatchRunPayload | None = Body(default=None),
 ) -> DispatchResponse:
     """Run the 3-agent LangGraph War Room for conflict-free depot triage and NavIC dispatch."""
@@ -393,29 +463,42 @@ def dispatch_run(
         vision = payload.vision
         spatial = payload.spatial
     else:
+        cached_vision = _MISSION_CACHE.get("vision")
         vision = (
             payload.vision
             if (payload is not None and payload.vision is not None)
-            else (_MISSION_CACHE.get("vision") or run_vision_georef())
+            else (
+                cached_vision
+                if isinstance(cached_vision, VisionResponse)
+                else run_vision_georef()
+            )
         )
+        cached_spatial = _MISSION_CACHE.get("spatial")
         spatial = (
             payload.spatial
             if (payload is not None and payload.spatial is not None)
-            else (_MISSION_CACHE.get("spatial") or run_spatial_analysis(vision.detections))
+            else (
+                cached_spatial
+                if isinstance(cached_spatial, SpatialResponse)
+                else run_spatial_analysis(vision.detections)
+            )
         )
     dispatch = run_agent_dispatch(vision, spatial)
     _MISSION_CACHE["dispatch"] = dispatch
     return dispatch
 
 
-@app.post("/api/mission/run-all", response_model=MissionRunAllResponse)
-def mission_run_all(
-    surge: AllowedSurge = Query(
-        default="moderate",
-        description="Flood surge preset: moderate (+1.2m) or peak (+2.4m)",
-    ),
-) -> MissionRunAllResponse:
-    """Execute end-to-end Vision -> Spatial -> LangGraph War Room pipeline."""
+class MissionAssessResponse(MissionRunAllResponse):
+    """Full mission assessment response enriched with ISRO DMSP / NavIC / SAR metadata."""
+
+    dmsp_mission_id: str
+    dmsp_sector: str
+    navic_constellation: str
+    sar_sensor: str
+
+
+def _execute_mission_pipeline(surge: AllowedSurge) -> MissionRunAllResponse:
+    """Execute end-to-end Vision -> Spatial -> War Room pipeline synchronously."""
     vision = run_vision_georef()
     base_spatial = run_spatial_analysis(vision.detections)
     spatial = _apply_surge_scaling(base_spatial, surge=surge, surge_m=None)
@@ -426,8 +509,36 @@ def mission_run_all(
     return MissionRunAllResponse(vision=vision, spatial=spatial, dispatch=dispatch)
 
 
+@app.post("/api/mission/assess", response_model=MissionAssessResponse)
+async def mission_assess(
+    surge: AllowedSurge = Query(
+        default="moderate",
+        description="Flood surge preset: moderate (+1.2m) or peak (+2.4m)",
+    ),
+) -> MissionAssessResponse:
+    """Execute end-to-end Vision -> Spatial -> War Room pipeline with DMSP domain metadata."""
+    result = _execute_mission_pipeline(surge=surge)
+    return MissionAssessResponse(
+        vision=result.vision,
+        spatial=result.spatial,
+        dispatch=result.dispatch,
+        **DMSP_METADATA,
+    )
+
+
+@app.post("/api/mission/run-all", response_model=MissionRunAllResponse)
+async def mission_run_all(
+    surge: AllowedSurge = Query(
+        default="moderate",
+        description="Flood surge preset: moderate (+1.2m) or peak (+2.4m)",
+    ),
+) -> MissionRunAllResponse:
+    """Execute end-to-end Vision -> Spatial -> LangGraph War Room pipeline."""
+    return _execute_mission_pipeline(surge=surge)
+
+
 @app.get("/{full_path:path}", include_in_schema=False)
-def serve_spa_or_static(full_path: str) -> Response:
+async def serve_spa_or_static(full_path: str) -> Response:
     """Serve built frontend static files and fall back to index.html for client-side SPA routes."""
     normalized = full_path.strip("/")
 

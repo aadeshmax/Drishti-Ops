@@ -171,6 +171,7 @@ export default function TacticalMapPanel({
   );
 
   const [surge, setSurge] = useState<SurgeScenario>("moderate");
+  const [matrixExpanded, setMatrixExpanded] = useState<boolean>(true);
 
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({
     sar: true,
@@ -210,12 +211,18 @@ export default function TacticalMapPanel({
     (spatial?.affected_zones as AffectedZoneItem[] | undefined) ?? [];
 
   return (
-    <section className="map-panel-reveal flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 dark:border-white/[0.08] dark:bg-[#2F2F2F]">
+    <section
+      aria-labelledby="spatial-panel-heading"
+      className="map-panel-reveal flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 dark:border-white/[0.08] dark:bg-[#2F2F2F]"
+    >
       <style>{`html.dark .leaflet-tile-pane { filter: brightness(0.65) invert(1) contrast(2.2) hue-rotate(190deg) saturate(0.35); }`}</style>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <Navigation className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
-          <h2 className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]">
+          <Navigation aria-hidden="true" className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
+          <h2
+            id="spatial-panel-heading"
+            className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]"
+          >
             SAR Flood &amp; Tactical Routing
           </h2>
         </div>
@@ -227,7 +234,7 @@ export default function TacticalMapPanel({
       {/* Interactive Flood Surge Scenario Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E7EB] bg-[#F9F9FB] px-3 py-2 dark:border-white/[0.08] dark:bg-[#171717]">
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E80] dark:text-[#9B9B9F]">
-          <Waves className="h-3.5 w-3.5" />
+          <Waves aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Flood Surge</span>
         </div>
         <div
@@ -243,7 +250,8 @@ export default function TacticalMapPanel({
                 type="button"
                 onClick={() => setSurge(key)}
                 aria-pressed={active}
-                className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] ${
+                aria-label={`Select ${SURGE_CONFIG[key].label} scenario`}
+                className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-medium transition-all duration-200 ease-out active:scale-[0.98] ${
                   active
                     ? "bg-[#0071E3] text-[#FFFFFF]"
                     : "text-[#6E6E80] hover:text-[#0D0D0D] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
@@ -256,7 +264,7 @@ export default function TacticalMapPanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <nav aria-label="Map overlay layer controls" className="flex flex-wrap items-center gap-1.5">
         {LAYER_TOGGLES.map(({ key, label }) => {
           const active = layers[key];
           return (
@@ -265,9 +273,10 @@ export default function TacticalMapPanel({
               type="button"
               onClick={() => toggleLayer(key)}
               aria-pressed={active}
+              aria-label={`Toggle ${label} map layer`}
               className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] ${
                 active
-                  ? "border-[#0071E3] bg-[#0071E3]/10 text-[#0071E3]"
+                  ? "border-[#0071E3] bg-[#0071E3] text-[#FFFFFF]"
                   : "border-[#E5E7EB] bg-[#F9F9FB] text-[#6E6E80] hover:text-[#0D0D0D] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
               }`}
             >
@@ -275,9 +284,13 @@ export default function TacticalMapPanel({
             </button>
           );
         })}
-      </div>
+      </nav>
 
-      <div className="relative h-[380px] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]">
+      <div
+        role="region"
+        aria-label="Interactive Sentinel-1 SAR flood and A* detour map"
+        className="relative h-[380px] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]"
+      >
         <MapContainer
           center={CHENNAI_CENTER}
           zoom={14}
@@ -374,6 +387,7 @@ export default function TacticalMapPanel({
                     weight: 3.5,
                     dashArray: "6 5",
                     opacity: 0.9,
+                    className: "blocked-route-flow",
                   }}
                 >
                   <Popup>
@@ -540,32 +554,54 @@ export default function TacticalMapPanel({
       </div>
 
       {affectedZones.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          {affectedZones.map((zone) => {
-            const roadOk = zone.road_accessible ?? zone.accessible ?? false;
-            return (
-              <div
-                key={zone.zone_id}
-                className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9F9FB] px-3 py-2 text-xs dark:border-white/[0.08] dark:bg-[#171717]"
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      roadOk ? "bg-emerald-500" : "bg-red-500"
-                    }`}
-                  />
-                  <span className="truncate font-medium text-[#0D0D0D] dark:text-[#ECECEC]">
-                    {zone.zone_id}
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-[#6E6E80] dark:text-[#9B9B9F]">
-                  {roadOk && zone.route_eta_min !== null && zone.route_eta_min !== undefined
-                    ? `${zone.route_eta_min.toFixed(1)}m`
-                    : "Boat/Air"}
-                </span>
-              </div>
-            );
-          })}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#6E6E80] dark:text-[#9B9B9F]">
+              Sector Access Matrix
+            </span>
+            <button
+              type="button"
+              onClick={() => setMatrixExpanded((prev) => !prev)}
+              aria-expanded={matrixExpanded}
+              aria-controls="sector-access-matrix"
+              aria-label={
+                matrixExpanded ? "Collapse sector access matrix" : "Expand sector access matrix"
+              }
+              className="rounded-full border border-[#E5E7EB] bg-[#F9F9FB] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#6E6E80] transition-all duration-200 hover:text-[#0D0D0D] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
+            >
+              {matrixExpanded ? "Hide" : "Show"}
+            </button>
+          </div>
+          {matrixExpanded && (
+            <div id="sector-access-matrix" className="grid grid-cols-2 gap-2">
+              {affectedZones.map((zone) => {
+                const roadOk = zone.road_accessible ?? zone.accessible ?? false;
+                return (
+                  <div
+                    key={zone.zone_id}
+                    className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9F9FB] px-3 py-2 text-xs dark:border-white/[0.08] dark:bg-[#171717]"
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          roadOk ? "bg-emerald-500" : "bg-red-500"
+                        }`}
+                      />
+                      <span className="truncate font-medium text-[#0D0D0D] dark:text-[#ECECEC]">
+                        {zone.zone_id}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#6E6E80] dark:text-[#9B9B9F]">
+                      {roadOk && zone.route_eta_min !== null && zone.route_eta_min !== undefined
+                        ? `${zone.route_eta_min.toFixed(1)}m`
+                        : "Boat/Air"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -592,11 +628,11 @@ export default function TacticalMapPanel({
             Depot
           </span>
         </div>
-        <span className="font-mono text-[11px]">
+        <span aria-live="polite" className="font-mono text-[11px]">
           {spatial
             ? `${spatial.affected_zones.length} zones · ${spatial.blocked_road_pct.toFixed(1)}% blocked`
             : loading
-              ? "Computing Dijkstra routes..."
+              ? "Computing A* routes..."
               : "Awaiting spatial run"}
         </span>
       </div>

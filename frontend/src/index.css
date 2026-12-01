@@ -8,10 +8,23 @@
   background: #0b1120;
 }
 
+/* High-contrast WCAG AA visible keyboard focus outline on all interactive elements */
+button:focus-visible,
+a:focus-visible,
+[role="tab"]:focus-visible,
+[tabindex]:focus-visible,
+video:focus-visible,
+.leaflet-bar a:focus-visible,
+.leaflet-control-attribution a:focus-visible {
+  outline: 2px solid #0071e3 !important;
+  outline-offset: 2px;
+}
+
 @keyframes orbitalSweep {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -26,12 +39,15 @@
     top: 4%;
     opacity: 0.25;
   }
+
   15% {
     opacity: 0.95;
   }
+
   85% {
     opacity: 0.95;
   }
+
   100% {
     top: 94%;
     opacity: 0.25;
@@ -46,6 +62,7 @@
   from {
     stroke-dashoffset: 36;
   }
+
   to {
     stroke-dashoffset: 0;
   }
@@ -53,4 +70,28 @@
 
 .safe-route-flow {
   animation: safeRouteDashFlow 1.25s linear infinite;
+}
+
+@keyframes blockedRouteDashFlow {
+  from {
+    stroke-dashoffset: 22;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.blocked-route-flow {
+  animation: blockedRouteDashFlow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .boot-orbital-sweep,
+  .uav-laser-sweep,
+  .safe-route-flow,
+  .blocked-route-flow {
+    animation: none;
+  }
 }

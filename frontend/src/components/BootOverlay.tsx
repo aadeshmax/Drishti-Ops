@@ -171,7 +171,14 @@ export default function BootOverlay({ onComplete }: BootOverlayProps) {
 
         {/* Smooth Progress Bar */}
         <div className="mt-5 w-full">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-white/[0.08]">
+          <div
+            role="progressbar"
+            aria-label="NavIC IRNSS L5/S lock acquisition progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-white/[0.08]"
+          >
             <div
               className="h-full rounded-full bg-[#0D0D0D] transition-[width] duration-75 ease-out dark:bg-[#ECECEC]"
               style={{ width: `${progress}%` }}
@@ -187,7 +194,8 @@ export default function BootOverlay({ onComplete }: BootOverlayProps) {
         <button
           type="button"
           onClick={handleSkip}
-          className="mt-5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-1.5 text-[11px] font-medium text-[#6E6E80] transition-all duration-200 ease-out hover:text-[#0D0D0D] focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
+          aria-label="Skip tactical boot sequence"
+          className="mt-5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-1.5 text-[11px] font-medium text-[#6E6E80] transition-all duration-200 ease-out hover:text-[#0D0D0D] active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
         >
           Skip Boot Sequence
         </button>

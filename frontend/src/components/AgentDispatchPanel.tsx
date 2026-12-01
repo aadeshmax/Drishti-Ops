@@ -156,18 +156,28 @@ export default function AgentDispatchPanel({
       : "Deterministic Fallback";
 
   return (
-    <section className="dashboard-reveal flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 dark:border-white/[0.08] dark:bg-[#2F2F2F]">
+    <section
+      aria-labelledby="warroom-panel-heading"
+      className="dashboard-reveal flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5 dark:border-white/[0.08] dark:bg-[#2F2F2F]"
+    >
       {/* Header & War Room Status Pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <ShieldAlert className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
-          <h2 className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]">
+          <ShieldAlert aria-hidden="true" className="h-4 w-4 text-[#6E6E80] dark:text-[#9B9B9F]" />
+          <h2
+            id="warroom-panel-heading"
+            className="text-sm font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]"
+          >
             Agentic War Room &amp; Dispatch
           </h2>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9F9FB] px-2.5 py-1 font-mono text-[11px] font-medium text-[#0D0D0D] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#ECECEC]">
+        <span
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9F9FB] px-2.5 py-1 font-mono text-[11px] font-medium text-[#0D0D0D] dark:border-white/[0.08] dark:bg-[#171717] dark:text-[#ECECEC]"
+        >
           <span
+            aria-hidden="true"
             className={`h-1.5 w-1.5 rounded-full ${
               !dispatch
                 ? "bg-[#6E6E80] dark:bg-[#9B9B9F]"
@@ -196,11 +206,15 @@ export default function AgentDispatchPanel({
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {/* Executive Brief Card */}
+          {/* Executive Brief Aside Landmark */}
           {(() => {
             const met = parseMetTelemetry(dispatch.executive_brief);
             return (
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9F9FB] p-4 dark:border-white/[0.08] dark:bg-[#171717]">
+              <aside
+                aria-label="Incident Commander executive brief and meteorological telemetry"
+                aria-live="polite"
+                className="rounded-2xl border border-[#E5E7EB] bg-[#F9F9FB] p-4 dark:border-white/[0.08] dark:bg-[#171717]"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E80] dark:text-[#9B9B9F]">
@@ -211,11 +225,12 @@ export default function AgentDispatchPanel({
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] text-[#6E6E80] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#9B9B9F]"
                     >
                       <span
+                        aria-hidden="true"
                         className={`h-1.5 w-1.5 rounded-full ${
                           met.isLive ? "bg-emerald-500" : "bg-cyan-500"
                         }`}
                       />
-                      <CloudRain className="h-2.5 w-2.5" />
+                      <CloudRain aria-hidden="true" className="h-2.5 w-2.5" />
                       <span>Live Met Telemetry</span>
                     </span>
                   </div>
@@ -226,7 +241,7 @@ export default function AgentDispatchPanel({
                 <p className="mt-1.5 text-xs leading-relaxed text-[#0D0D0D] dark:text-[#ECECEC]">
                   {dispatch.executive_brief}
                 </p>
-              </div>
+              </aside>
             );
           })()}
 
@@ -234,14 +249,23 @@ export default function AgentDispatchPanel({
           <div
             role="tablist"
             aria-label="War Room views"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                event.preventDefault();
+                setActiveTab((prev) => (prev === "orders" ? "trace" : "orders"));
+              }
+            }}
             className="grid grid-cols-2 rounded-full border border-[#E5E7EB] bg-[#F9F9FB] p-1 dark:border-white/[0.08] dark:bg-[#171717]"
           >
             <button
+              id="warroom-tab-orders"
               type="button"
               role="tab"
               aria-selected={activeTab === "orders"}
+              aria-controls="warroom-tabpanel-orders"
+              tabIndex={activeTab === "orders" ? 0 : -1}
               onClick={() => setActiveTab("orders")}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out active:scale-[0.98] ${
                 activeTab === "orders"
                   ? "bg-[#0D0D0D] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0D0D0D]"
                   : "text-[#6E6E80] hover:text-[#0D0D0D] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
@@ -250,11 +274,14 @@ export default function AgentDispatchPanel({
               Dispatch Orders ({dispatch.dispatch_orders.length})
             </button>
             <button
+              id="warroom-tab-trace"
               type="button"
               role="tab"
               aria-selected={activeTab === "trace"}
+              aria-controls="warroom-tabpanel-trace"
+              tabIndex={activeTab === "trace" ? 0 : -1}
               onClick={() => setActiveTab("trace")}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out active:scale-[0.98] ${
                 activeTab === "trace"
                   ? "bg-[#0D0D0D] text-[#FFFFFF] dark:bg-[#FFFFFF] dark:text-[#0D0D0D]"
                   : "text-[#6E6E80] hover:text-[#0D0D0D] dark:text-[#9B9B9F] dark:hover:text-[#ECECEC]"
@@ -265,7 +292,13 @@ export default function AgentDispatchPanel({
           </div>
 
           {/* Active Tab Content */}
-          <div ref={listContainerRef} className="flex flex-col gap-3">
+          <div
+            ref={listContainerRef}
+            id={activeTab === "orders" ? "warroom-tabpanel-orders" : "warroom-tabpanel-trace"}
+            role="tabpanel"
+            aria-labelledby={activeTab === "orders" ? "warroom-tab-orders" : "warroom-tab-trace"}
+            className="flex flex-col gap-3"
+          >
             {activeTab === "orders" ? (
               dispatch.dispatch_orders.map((order, idx) => {
                 const { lifeRisk, structuralDamage, accessIsolation } =
@@ -396,9 +429,10 @@ export default function AgentDispatchPanel({
                       <button
                         type="button"
                         onClick={() => handleCopyNavicPacket(order)}
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] ${
+                        aria-label={`Copy NavIC L5/S alert packet for ${order.zone_id} ${order.zone_name}`}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-all duration-200 ease-out active:scale-[0.98] ${
                           copiedZoneId === order.zone_id
-                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                             : isBoatAirOnly
                               ? "border-[#0071E3] bg-[#0071E3] text-[#FFFFFF] hover:opacity-90"
                               : "border-[#E5E7EB] bg-[#FFFFFF] text-[#0D0D0D] hover:bg-[#F9F9FB] dark:border-white/[0.12] dark:bg-[#2F2F2F] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
@@ -406,12 +440,12 @@ export default function AgentDispatchPanel({
                       >
                         {copiedZoneId === order.zone_id ? (
                           <>
-                            <Check className="h-3 w-3" />
+                            <Check aria-hidden="true" className="h-3 w-3" />
                             <span>Copied NavIC L5/S Packet ✓</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" />
+                            <Copy aria-hidden="true" className="h-3 w-3" />
                             <span>Copy NavIC Alert Packet</span>
                           </>
                         )}

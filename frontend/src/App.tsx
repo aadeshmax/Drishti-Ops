@@ -141,14 +141,18 @@ export default function App() {
     >
       {!bootComplete && <BootOverlay onComplete={handleBootComplete} />}
 
-      <header className="dashboard-reveal border-b border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]">
+      <header
+        role="banner"
+        aria-label="ISRO DMSP Mission Command Header"
+        className="dashboard-reveal border-b border-[#E5E7EB] bg-[#F9F9FB] dark:border-white/[0.08] dark:bg-[#171717]"
+      >
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E5E7EB] bg-[#FFFFFF] p-0.5 dark:border-white/[0.1] dark:bg-[#2F2F2F]">
               {hasCustomLogo ? (
                 <img
                   src={LOGO_CANDIDATES[logoIndex]}
-                  alt="Drishti-Ops Logo"
+                  alt="Drishti-Ops ISRO DMSP Emblem"
                   onError={() => setLogoIndex((prev) => prev + 1)}
                   className="h-full w-full rounded-full object-contain"
                 />
@@ -179,18 +183,21 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="hidden items-center gap-2 md:flex">
+          <nav
+            aria-label="Primary mission controls and theme switcher"
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            <div className="hidden items-center gap-2 md:flex" aria-label="Subsystem readiness">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#6E6E80] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#9B9B9F]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Edge CV
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#6E6E80] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#9B9B9F]">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
                 Gemini Vision
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#6E6E80] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#9B9B9F]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Groq War Room
               </span>
             </div>
@@ -199,7 +206,13 @@ export default function App() {
               type="button"
               onClick={handleRunMission}
               disabled={loading}
-              className="rounded-full bg-[#0D0D0D] px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all duration-200 ease-out hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FFFFFF] dark:text-[#0D0D0D]"
+              aria-busy={loading}
+              aria-label={
+                loading
+                  ? "Assessing Velachery-Adyar flood telemetry, please wait"
+                  : "Run full ISRO DMSP mission assessment"
+              }
+              className="rounded-full bg-[#0D0D0D] px-5 py-2 text-xs font-semibold text-[#FFFFFF] transition-all duration-200 ease-out hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FFFFFF] dark:text-[#0D0D0D]"
             >
               {loading ? "Assessing Mission..." : "Run Mission Assessment"}
             </button>
@@ -207,23 +220,37 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDarkMode((prev) => !prev)}
-              aria-label="Toggle light and dark theme"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] focus:outline-none focus:ring-2 focus:ring-[#0071E3] active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
+              aria-pressed={darkMode}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] text-[#0D0D0D] transition-all duration-200 ease-out hover:bg-[#F9F9FB] active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#2F2F2F] dark:text-[#ECECEC] dark:hover:bg-[#212121]"
             >
-              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {darkMode ? (
+                <Sun aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <Moon aria-hidden="true" className="h-4 w-4" />
+              )}
             </button>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-6 py-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-6 py-6">
         {error && (
-          <div className="mb-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-600 dark:text-red-400">
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="mb-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300"
+          >
             {error}
           </div>
         )}
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section
+          aria-label="Mission telemetry key performance indicators"
+          aria-live="polite"
+          aria-atomic="false"
+          className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
           <div className="dashboard-reveal kpi-card rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 dark:border-white/[0.08] dark:bg-[#2F2F2F]">
             <p className="text-xs font-medium text-[#6E6E80] dark:text-[#9B9B9F]">Edge FPS</p>
             <p className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-[#0D0D0D] dark:text-[#ECECEC]">
@@ -259,7 +286,7 @@ export default function App() {
               {animatedBlockedPct !== null ? `${animatedBlockedPct.toFixed(1)}%` : "—"}
             </p>
           </div>
-        </div>
+        </section>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <VideoTelemetryPanel vision={vision} loading={loading} />
