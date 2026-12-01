@@ -971,7 +971,7 @@ def _run_gemini_damage_verification(
             if isinstance(data, dict):
                 data["provider"] = "gemini-4-hydrogen"
                 return VisualDamageReport.model_validate(data)
-    except (ImportError, ValueError, KeyError, OSError, RuntimeError) as exc:
+    except Exception as exc:
         logger.warning(
             "Gemini damage verification unavailable (%s); using deterministic fallback.",
             type(exc).__name__,

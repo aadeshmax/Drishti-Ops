@@ -795,7 +795,7 @@ def _synthesize_with_groq(
             if isinstance(parsed.get("commander_reasoning"), str):
                 result["commander_reasoning"] = parsed["commander_reasoning"].strip()
             return result
-    except (ImportError, ValueError, KeyError, OSError, RuntimeError) as exc:
+    except Exception as exc:
         logger.warning(
             "Groq synthesis unavailable (%s); using deterministic war-room fallback.",
             type(exc).__name__,

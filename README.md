@@ -12,6 +12,16 @@
 
 ---
 
+## Tactical Command UI
+
+### Matte Charcoal Dark Mode
+![Drishti-Ops Tactical Command UI — Dark Mode](docs/ui-dark.jpg)
+
+### Minimalist Light Mode
+![Drishti-Ops Tactical Command UI — Light Mode](docs/ui-light.jpg)
+
+---
+
 ## Animated System Architecture
 
 ![Drishti-Ops Animated Pipeline Architecture](docs/drishti-architecture.svg)
