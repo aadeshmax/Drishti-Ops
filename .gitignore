@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+**/.env
+**/.env.*
+!.env.example
+
+# Python Virtual Environments & Caches
+venv/
+.venv/
+ENV/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend Dependencies & Build Output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dynamically Generated UAV Media Artifacts (created at runtime by vision_georef.py)
+backend/data/*.mp4
+backend/data/*.webm
+backend/data/keyframe.jpg
+backend/data/annotated_keyframe.jpg
+backend/data/*.eoir_v2
+
+# OS / Editor Metadata
+.DS_Store
+Thumbs.db

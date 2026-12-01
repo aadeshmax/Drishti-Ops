@@ -1,0 +1,31 @@
+# Version control & local secrets
+.git
+.gitignore
+.env
+**/.env
+**/.env.*
+!.env.example
+
+# Node / Frontend build caches (built cleanly in Stage 1)
+node_modules
+frontend/node_modules
+frontend/dist
+npm-debug.log*
+
+# Python virtualenvs & test caches
+venv
+.venv
+ENV
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Dynamically generated UAV media artifacts (synthesized at runtime)
+backend/data/*.mp4
+backend/data/*.webm
+backend/data/keyframe.jpg
+backend/data/annotated_keyframe.jpg
+backend/data/*.eoir_v2

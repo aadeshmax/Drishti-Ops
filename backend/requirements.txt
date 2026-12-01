@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+numpy
+opencv-python-headless
+onnxruntime
+shapely
+networkx
+langgraph
+langchain-groq
+google-genai
+python-dotenv

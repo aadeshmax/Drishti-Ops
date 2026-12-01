@@ -1,0 +1,56 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.leaflet-container {
+  background: #0b1120;
+}
+
+@keyframes orbitalSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-orbital-sweep {
+  animation: orbitalSweep 2.4s linear infinite;
+}
+
+@keyframes uavLaserSweep {
+  0% {
+    top: 4%;
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    top: 94%;
+    opacity: 0.25;
+  }
+}
+
+.uav-laser-sweep {
+  animation: uavLaserSweep 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes safeRouteDashFlow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.safe-route-flow {
+  animation: safeRouteDashFlow 1.25s linear infinite;
+}

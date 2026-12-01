@@ -1,0 +1,517 @@
+{
+  "mission": {
+    "id": "DRISHTI-CHN-2026-01",
+    "name": "Velachery-Adyar Urban Flood Response",
+    "region": "Chennai, Tamil Nadu, India",
+    "center": [12.9815, 80.218],
+    "bbox": {
+      "min_lat": 12.971,
+      "max_lat": 12.992,
+      "min_lon": 80.207,
+      "max_lon": 80.229
+    },
+    "timestamp": "2026-12-01T09:30:00+05:30"
+  },
+  "camera_intrinsics": {
+    "fx": 520.0,
+    "fy": 520.0,
+    "cx": 320.0,
+    "cy": 240.0,
+    "width": 640,
+    "height": 480
+  },
+  "zones": [
+    {
+      "id": "Z1",
+      "name": "Velachery Main Rd",
+      "center_lat": 12.9835,
+      "center_lon": 80.2175,
+      "node_id": "N6",
+      "population_at_risk": 4200,
+      "vulnerable_ratio": 0.28
+    },
+    {
+      "id": "Z2",
+      "name": "Taramani Link Rd",
+      "center_lat": 12.9810,
+      "center_lon": 80.2225,
+      "node_id": "N13",
+      "population_at_risk": 3100,
+      "vulnerable_ratio": 0.21
+    },
+    {
+      "id": "Z3",
+      "name": "Pallikaranai Marsh Edge",
+      "center_lat": 12.9740,
+      "center_lon": 80.2215,
+      "node_id": "N17",
+      "population_at_risk": 5600,
+      "vulnerable_ratio": 0.36
+    },
+    {
+      "id": "Z4",
+      "name": "Adyar Canal Basin",
+      "center_lat": 12.9878,
+      "center_lon": 80.2215,
+      "node_id": "N4",
+      "population_at_risk": 2900,
+      "vulnerable_ratio": 0.24
+    }
+  ],
+  "uav_telemetry": [
+    {
+      "frame_id": 1,
+      "timestamp": "2026-12-01T09:15:00Z",
+      "lat": 12.9835,
+      "lon": 80.2175,
+      "alt_agl": 92.0,
+      "roll": 1.2,
+      "pitch": -0.8,
+      "yaw": 12.0
+    },
+    {
+      "frame_id": 2,
+      "timestamp": "2026-12-01T09:15:15Z",
+      "lat": 12.9838,
+      "lon": 80.2179,
+      "alt_agl": 95.0,
+      "roll": -1.5,
+      "pitch": 1.1,
+      "yaw": 24.0
+    },
+    {
+      "frame_id": 3,
+      "timestamp": "2026-12-01T09:15:30Z",
+      "lat": 12.9810,
+      "lon": 80.2225,
+      "alt_agl": 88.0,
+      "roll": 0.9,
+      "pitch": -1.4,
+      "yaw": 95.0
+    },
+    {
+      "frame_id": 4,
+      "timestamp": "2026-12-01T09:15:45Z",
+      "lat": 12.9806,
+      "lon": 80.2228,
+      "alt_agl": 90.0,
+      "roll": -0.7,
+      "pitch": 0.6,
+      "yaw": 110.0
+    },
+    {
+      "frame_id": 5,
+      "timestamp": "2026-12-01T09:16:00Z",
+      "lat": 12.9740,
+      "lon": 80.2215,
+      "alt_agl": 105.0,
+      "roll": 2.1,
+      "pitch": -1.2,
+      "yaw": 185.0
+    },
+    {
+      "frame_id": 6,
+      "timestamp": "2026-12-01T09:16:15Z",
+      "lat": 12.9743,
+      "lon": 80.2218,
+      "alt_agl": 108.0,
+      "roll": -1.8,
+      "pitch": 1.5,
+      "yaw": 205.0
+    },
+    {
+      "frame_id": 7,
+      "timestamp": "2026-12-01T09:16:30Z",
+      "lat": 12.9878,
+      "lon": 80.2215,
+      "alt_agl": 86.0,
+      "roll": 0.5,
+      "pitch": -0.9,
+      "yaw": 310.0
+    },
+    {
+      "frame_id": 8,
+      "timestamp": "2026-12-01T09:16:45Z",
+      "lat": 12.9875,
+      "lon": 80.2212,
+      "alt_agl": 89.0,
+      "roll": -1.1,
+      "pitch": 0.4,
+      "yaw": 335.0
+    }
+  ],
+  "detections": [
+    {
+      "id": "DET-001",
+      "frame_id": 1,
+      "timestamp": "2026-12-01T09:15:00Z",
+      "object_class": "person",
+      "confidence": 0.94,
+      "bbox": [290, 210, 322, 258],
+      "lat": 12.98352,
+      "lon": 80.21748,
+      "ground_truth_lat": 12.98350,
+      "ground_truth_lon": 80.21750,
+      "severity": "critical",
+      "zone_id": "Z1"
+    },
+    {
+      "id": "DET-002",
+      "frame_id": 1,
+      "timestamp": "2026-12-01T09:15:00Z",
+      "object_class": "road_blocked",
+      "confidence": 0.91,
+      "bbox": [180, 260, 275, 330],
+      "lat": 12.98341,
+      "lon": 80.21734,
+      "ground_truth_lat": 12.98339,
+      "ground_truth_lon": 80.21731,
+      "severity": "high",
+      "zone_id": "Z1"
+    },
+    {
+      "id": "DET-003",
+      "frame_id": 2,
+      "timestamp": "2026-12-01T09:15:15Z",
+      "object_class": "vehicle",
+      "confidence": 0.89,
+      "bbox": [350, 190, 415, 245],
+      "lat": 12.98384,
+      "lon": 80.21801,
+      "ground_truth_lat": 12.98386,
+      "ground_truth_lon": 80.21798,
+      "severity": "medium",
+      "zone_id": "Z1"
+    },
+    {
+      "id": "DET-004",
+      "frame_id": 2,
+      "timestamp": "2026-12-01T09:15:15Z",
+      "object_class": "building_damaged",
+      "confidence": 0.87,
+      "bbox": [110, 120, 215, 220],
+      "lat": 12.98392,
+      "lon": 80.21765,
+      "ground_truth_lat": 12.98390,
+      "ground_truth_lon": 80.21762,
+      "severity": "high",
+      "zone_id": "Z1"
+    },
+    {
+      "id": "DET-005",
+      "frame_id": 3,
+      "timestamp": "2026-12-01T09:15:30Z",
+      "object_class": "vehicle",
+      "confidence": 0.92,
+      "bbox": [260, 230, 325, 280],
+      "lat": 12.98098,
+      "lon": 80.22246,
+      "ground_truth_lat": 12.98096,
+      "ground_truth_lon": 80.22249,
+      "severity": "medium",
+      "zone_id": "Z2"
+    },
+    {
+      "id": "DET-006",
+      "frame_id": 3,
+      "timestamp": "2026-12-01T09:15:30Z",
+      "object_class": "building_intact",
+      "confidence": 0.95,
+      "bbox": [410, 140, 520, 240],
+      "lat": 12.98109,
+      "lon": 80.22274,
+      "ground_truth_lat": 12.98107,
+      "ground_truth_lon": 80.22271,
+      "severity": "low",
+      "zone_id": "Z2"
+    },
+    {
+      "id": "DET-007",
+      "frame_id": 4,
+      "timestamp": "2026-12-01T09:15:45Z",
+      "object_class": "road_blocked",
+      "confidence": 0.88,
+      "bbox": [210, 290, 315, 360],
+      "lat": 12.98048,
+      "lon": 80.22271,
+      "ground_truth_lat": 12.98045,
+      "ground_truth_lon": 80.22268,
+      "severity": "high",
+      "zone_id": "Z2"
+    },
+    {
+      "id": "DET-008",
+      "frame_id": 5,
+      "timestamp": "2026-12-01T09:16:00Z",
+      "object_class": "person",
+      "confidence": 0.96,
+      "bbox": [300, 200, 336, 250],
+      "lat": 12.97403,
+      "lon": 80.22152,
+      "ground_truth_lat": 12.97401,
+      "ground_truth_lon": 80.22150,
+      "severity": "critical",
+      "zone_id": "Z3"
+    },
+    {
+      "id": "DET-009",
+      "frame_id": 5,
+      "timestamp": "2026-12-01T09:16:00Z",
+      "object_class": "building_destroyed",
+      "confidence": 0.93,
+      "bbox": [140, 150, 245, 255],
+      "lat": 12.97407,
+      "lon": 80.22128,
+      "ground_truth_lat": 12.97404,
+      "ground_truth_lon": 80.22125,
+      "severity": "critical",
+      "zone_id": "Z3"
+    },
+    {
+      "id": "DET-010",
+      "frame_id": 6,
+      "timestamp": "2026-12-01T09:16:15Z",
+      "object_class": "person",
+      "confidence": 0.91,
+      "bbox": [330, 240, 362, 286],
+      "lat": 12.97426,
+      "lon": 80.22184,
+      "ground_truth_lat": 12.97423,
+      "ground_truth_lon": 80.22181,
+      "severity": "critical",
+      "zone_id": "Z3"
+    },
+    {
+      "id": "DET-011",
+      "frame_id": 6,
+      "timestamp": "2026-12-01T09:16:15Z",
+      "object_class": "road_blocked",
+      "confidence": 0.90,
+      "bbox": [180, 310, 295, 385],
+      "lat": 12.97412,
+      "lon": 80.22164,
+      "ground_truth_lat": 12.97409,
+      "ground_truth_lon": 80.22160,
+      "severity": "critical",
+      "zone_id": "Z3"
+    },
+    {
+      "id": "DET-012",
+      "frame_id": 7,
+      "timestamp": "2026-12-01T09:16:30Z",
+      "object_class": "building_damaged",
+      "confidence": 0.86,
+      "bbox": [230, 165, 325, 255],
+      "lat": 12.98785,
+      "lon": 80.22144,
+      "ground_truth_lat": 12.98783,
+      "ground_truth_lon": 80.22141,
+      "severity": "high",
+      "zone_id": "Z4"
+    },
+    {
+      "id": "DET-013",
+      "frame_id": 7,
+      "timestamp": "2026-12-01T09:16:30Z",
+      "object_class": "person",
+      "confidence": 0.89,
+      "bbox": [370, 220, 400, 264],
+      "lat": 12.98779,
+      "lon": 80.22161,
+      "ground_truth_lat": 12.98777,
+      "ground_truth_lon": 80.22159,
+      "severity": "high",
+      "zone_id": "Z4"
+    },
+    {
+      "id": "DET-014",
+      "frame_id": 8,
+      "timestamp": "2026-12-01T09:16:45Z",
+      "object_class": "building_intact",
+      "confidence": 0.94,
+      "bbox": [430, 130, 540, 235],
+      "lat": 12.98762,
+      "lon": 80.22142,
+      "ground_truth_lat": 12.98760,
+      "ground_truth_lon": 80.22140,
+      "severity": "low",
+      "zone_id": "Z4"
+    }
+  ],
+  "road_network": {
+    "nodes": [
+      {"id": "N1", "name": "Guindy NDRF Hub", "lat": 12.9900, "lon": 80.2085},
+      {"id": "N2", "name": "Sardar Patel Rd West", "lat": 12.9900, "lon": 80.2130},
+      {"id": "N3", "name": "Adyar Hospital Jct", "lat": 12.9895, "lon": 80.2175},
+      {"id": "N4", "name": "Adyar Canal Basin", "lat": 12.9878, "lon": 80.2215},
+      {"id": "N5", "name": "Adyar Coastal Base", "lat": 12.9895, "lon": 80.2265},
+      {"id": "N6", "name": "Velachery Main Rd", "lat": 12.9835, "lon": 80.2175},
+      {"id": "N7", "name": "Velachery Bypass North", "lat": 12.9845, "lon": 80.2090},
+      {"id": "N8", "name": "Velachery Relief Camp", "lat": 12.9845, "lon": 80.2130},
+      {"id": "N9", "name": "IITM Gate Link", "lat": 12.9845, "lon": 80.2220},
+      {"id": "N10", "name": "Kotturpuram East", "lat": 12.9845, "lon": 80.2265},
+      {"id": "N11", "name": "Dhandeeswaram West", "lat": 12.9790, "lon": 80.2090},
+      {"id": "N12", "name": "Vijayanagar Bus Stand", "lat": 12.9790, "lon": 80.2135},
+      {"id": "N13", "name": "Taramani Link Rd", "lat": 12.9810, "lon": 80.2225},
+      {"id": "N14", "name": "Taramani Trauma Ctr", "lat": 12.9790, "lon": 80.2265},
+      {"id": "N15", "name": "Velachery Staging Depot", "lat": 12.9790, "lon": 80.2175},
+      {"id": "N16", "name": "Madipakkam Link", "lat": 12.9735, "lon": 80.2090},
+      {"id": "N17", "name": "Pallikaranai Marsh Edge", "lat": 12.9740, "lon": 80.2215},
+      {"id": "N18", "name": "Kaiveli Jct", "lat": 12.9735, "lon": 80.2135},
+      {"id": "N19", "name": "Kamakshi Hospital Rd", "lat": 12.9735, "lon": 80.2175},
+      {"id": "N20", "name": "Perungudi Radial", "lat": 12.9735, "lon": 80.2265}
+    ],
+    "edges": [
+      {"id": "E1", "u": "N1", "v": "N2", "name": "Sardar Patel Rd W", "length_m": 490, "speed_kmh": 35},
+      {"id": "E2", "u": "N2", "v": "N3", "name": "Sardar Patel Rd E", "length_m": 490, "speed_kmh": 35},
+      {"id": "E3", "u": "N3", "v": "N4", "name": "Adyar Canal Rd", "length_m": 470, "speed_kmh": 30},
+      {"id": "E4", "u": "N4", "v": "N5", "name": "LB Road North", "length_m": 570, "speed_kmh": 35},
+      {"id": "E5", "u": "N7", "v": "N8", "name": "100ft Bypass Link", "length_m": 435, "speed_kmh": 32},
+      {"id": "E6", "u": "N8", "v": "N6", "name": "Velachery Main W", "length_m": 500, "speed_kmh": 28},
+      {"id": "E7", "u": "N6", "v": "N9", "name": "Velachery Main E", "length_m": 500, "speed_kmh": 28},
+      {"id": "E8", "u": "N9", "v": "N10", "name": "Kotturpuram Link", "length_m": 490, "speed_kmh": 32},
+      {"id": "E9", "u": "N11", "v": "N12", "name": "Vijayanagar Rd", "length_m": 490, "speed_kmh": 30},
+      {"id": "E10", "u": "N12", "v": "N15", "name": "Velachery Station Rd", "length_m": 435, "speed_kmh": 28},
+      {"id": "E11", "u": "N15", "v": "N13", "name": "Taramani Link W", "length_m": 585, "speed_kmh": 30},
+      {"id": "E12", "u": "N13", "v": "N14", "name": "Taramani Link E", "length_m": 485, "speed_kmh": 32},
+      {"id": "E13", "u": "N16", "v": "N18", "name": "Madipakkam-Kaiveli", "length_m": 490, "speed_kmh": 30},
+      {"id": "E14", "u": "N18", "v": "N19", "name": "Velachery South Rd", "length_m": 435, "speed_kmh": 28},
+      {"id": "E15", "u": "N19", "v": "N17", "name": "Pallikaranai Causeway W", "length_m": 435, "speed_kmh": 25},
+      {"id": "E16", "u": "N17", "v": "N20", "name": "Pallikaranai Causeway E", "length_m": 545, "speed_kmh": 25},
+      {"id": "E17", "u": "N1", "v": "N7", "name": "Guindy-Velachery N", "length_m": 615, "speed_kmh": 35},
+      {"id": "E18", "u": "N7", "v": "N11", "name": "Inner Ring Rd S", "length_m": 610, "speed_kmh": 35},
+      {"id": "E19", "u": "N11", "v": "N16", "name": "Madipakkam Spur", "length_m": 610, "speed_kmh": 30},
+      {"id": "E20", "u": "N2", "v": "N8", "name": "Phoenix Market Rd", "length_m": 610, "speed_kmh": 30},
+      {"id": "E21", "u": "N8", "v": "N12", "name": "Vijayanagar North", "length_m": 615, "speed_kmh": 28},
+      {"id": "E22", "u": "N12", "v": "N18", "name": "Kaiveli Connector", "length_m": 610, "speed_kmh": 28},
+      {"id": "E23", "u": "N3", "v": "N6", "name": "Raj Bhavan-Velachery", "length_m": 665, "speed_kmh": 30},
+      {"id": "E24", "u": "N6", "v": "N15", "name": "Velachery Tank Rd", "length_m": 500, "speed_kmh": 25},
+      {"id": "E25", "u": "N15", "v": "N19", "name": "Pallikaranai North", "length_m": 610, "speed_kmh": 28},
+      {"id": "E26", "u": "N4", "v": "N9", "name": "Adyar Canal Cross", "length_m": 370, "speed_kmh": 25},
+      {"id": "E27", "u": "N9", "v": "N13", "name": "CLRI-Taramani Rd", "length_m": 395, "speed_kmh": 30},
+      {"id": "E28", "u": "N13", "v": "N17", "name": "Marsh Edge Spur", "length_m": 785, "speed_kmh": 25}
+    ]
+  },
+  "facilities": [
+    {
+      "id": "H1",
+      "name": "Adyar Relief Hospital",
+      "type": "hospital",
+      "lat": 12.9895,
+      "lon": 80.2175,
+      "capacity": 240,
+      "node_id": "N3"
+    },
+    {
+      "id": "H2",
+      "name": "Velachery High School Shelter",
+      "type": "shelter",
+      "lat": 12.9845,
+      "lon": 80.2130,
+      "capacity": 650,
+      "node_id": "N8"
+    },
+    {
+      "id": "H3",
+      "name": "Taramani Trauma Center",
+      "type": "hospital",
+      "lat": 12.9790,
+      "lon": 80.2265,
+      "capacity": 180,
+      "node_id": "N14"
+    }
+  ],
+  "depots": [
+    {
+      "id": "D1",
+      "name": "Guindy NDRF & Fire Base",
+      "lat": 12.9900,
+      "lon": 80.2085,
+      "node_id": "N1",
+      "units": {
+        "rescue_boats": 2,
+        "ambulances": 5,
+        "ndrf_squads": 4,
+        "supply_drones": 3
+      }
+    },
+    {
+      "id": "D2",
+      "name": "Velachery Staging Depot",
+      "lat": 12.9790,
+      "lon": 80.2175,
+      "node_id": "N15",
+      "units": {
+        "rescue_boats": 3,
+        "ambulances": 4,
+        "ndrf_squads": 3,
+        "supply_drones": 4
+      }
+    },
+    {
+      "id": "D3",
+      "name": "Adyar Coastal Boat Base",
+      "lat": 12.9895,
+      "lon": 80.2265,
+      "node_id": "N5",
+      "units": {
+        "rescue_boats": 6,
+        "ambulances": 2,
+        "ndrf_squads": 2,
+        "supply_drones": 3
+      }
+    }
+  ],
+  "sar_flood_polygons": [
+    {
+      "id": "SAR-1",
+      "name": "Pallikaranai Marsh Overflow",
+      "zone_id": "Z3",
+      "pre_backscatter_db": -9.4,
+      "post_backscatter_db": -18.6,
+      "log_ratio_db": -9.2,
+      "water_depth_est_m": 2.4,
+      "coordinates": [[
+        [80.2192, 12.9722],
+        [80.2245, 12.9722],
+        [80.2245, 12.9770],
+        [80.2192, 12.9770],
+        [80.2192, 12.9722]
+      ]]
+    },
+    {
+      "id": "SAR-2",
+      "name": "Velachery Tank Surge",
+      "zone_id": "Z1",
+      "pre_backscatter_db": -10.1,
+      "post_backscatter_db": -16.8,
+      "log_ratio_db": -6.7,
+      "water_depth_est_m": 1.3,
+      "coordinates": [[
+        [80.2145, 12.9802],
+        [80.2178, 12.9802],
+        [80.2178, 12.9825],
+        [80.2162, 12.9825],
+        [80.2162, 12.9844],
+        [80.2145, 12.9844],
+        [80.2145, 12.9802]
+      ]]
+    },
+    {
+      "id": "SAR-3",
+      "name": "Adyar Canal Breach",
+      "zone_id": "Z4",
+      "pre_backscatter_db": -9.8,
+      "post_backscatter_db": -15.9,
+      "log_ratio_db": -6.1,
+      "water_depth_est_m": 1.1,
+      "coordinates": [[
+        [80.2210, 12.9852],
+        [80.2248, 12.9852],
+        [80.2248, 12.9870],
+        [80.2210, 12.9870],
+        [80.2210, 12.9852]
+      ]]
+    }
+  ]
+}
