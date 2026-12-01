@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="100%" role="img" aria-label="Drishti-Ops ISRO DMSP End-to-End Architecture Flow">
+  <defs>
+    <style>
+      .bg { fill: #171717; }
+      .card { fill: #242424; stroke: rgba(255,255,255,0.12); stroke-width: 1.2; rx: 14; }
+      .card-accent { fill: #242424; stroke: #0071E3; stroke-width: 1.5; rx: 14; }
+      .title { fill: #ECECEC; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; }
+      .sub { fill: #9B9B9F; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; }
+      .badge { fill: #0071E3; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 600; letter-spacing: 0.6px; }
+      .flow-line { fill: none; stroke: #0071E3; stroke-width: 2; stroke-dasharray: 8 6; animation: dashFlow 1.4s linear infinite; }
+      .flow-emerald { fill: none; stroke: #10B981; stroke-width: 2; stroke-dasharray: 8 6; animation: dashFlow 1.4s linear infinite; }
+      .flow-cyan { fill: none; stroke: #06B6D4; stroke-width: 2; stroke-dasharray: 8 6; animation: dashFlow 1.4s linear infinite; }
+      .pulse-dot { animation: pulse 2s ease-in-out infinite; transform-origin: center; }
+      .radar-sweep { transform-origin: 48px 46px; animation: spin 3.2s linear infinite; }
+      @keyframes dashFlow {
+        from { stroke-dashoffset: 28; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+      }
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" width="960" height="320" rx="18" />
+
+  <!-- Subtle Header Bar -->
+  <g>
+    <circle cx="48" cy="46" r="18" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+    <circle cx="48" cy="46" r="12" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" stroke-dasharray="3 4" />
+    <g class="radar-sweep">
+      <circle cx="48" cy="46" r="18" fill="none" stroke="#0071E3" stroke-width="2" stroke-dasharray="28 90" stroke-linecap="round" />
+      <circle cx="48" cy="28" r="2.5" fill="#0071E3" />
+    </g>
+    <circle cx="48" cy="46" r="3" fill="#10B981" class="pulse-dot" />
+    <text x="78" y="42" class="title" font-size="15">DRISHTI-OPS // ISRO DMSP AGENTIC COMMAND PIPELINE</text>
+    <text x="78" y="59" class="sub">VELACHERY–ADYAR, CHENNAI · NAVIC IRNSS L5/S · SENTINEL-1 SAR · LANGGRAPH WAR ROOM</text>
+  </g>
+
+  <!-- Node 1: Vision & NavIC Georef -->
+  <g transform="translate(28, 92)">
+    <rect class="card" width="205" height="92" />
+    <circle cx="18" cy="20" r="3.5" fill="#10B981" class="pulse-dot" />
+    <text x="28" y="24" class="badge">01 · VISION &amp; NAVIC</text>
+    <text x="16" y="46" class="title">EO/IR UAV Georef Engine</text>
+    <text x="16" y="64" class="sub">3D Pinhole NED + K⁻¹</text>
+    <text x="16" y="79" class="sub">1.99m MPE (&lt;10m) · Gemini</text>
+  </g>
+
+  <!-- Node 2: Sentinel-1 SAR Router -->
+  <g transform="translate(28, 204)">
+    <rect class="card" width="205" height="92" />
+    <circle cx="18" cy="20" r="3.5" fill="#06B6D4" class="pulse-dot" />
+    <text x="28" y="24" class="badge">02 · SENTINEL-1 SAR</text>
+    <text x="16" y="46" class="title">SAR Otsu Spatial Router</text>
+    <text x="16" y="64" class="sub">10·log₁₀(post/pre) + Otsu</text>
+    <text x="16" y="79" class="sub">Shapely Sever + Dijkstra</text>
+  </g>
+
+  <!-- Animated Connector Lines: Left -> Middle -->
+  <path class="flow-emerald" d="M 233 138 C 275 138, 275 186, 322 186" />
+  <path class="flow-cyan" d="M 233 250 C 275 250, 275 202, 322 202" />
+
+  <!-- Node 3: 3-Agent LangGraph War Room -->
+  <g transform="translate(324, 114)">
+    <rect class="card-accent" width="278" height="162" />
+    <circle cx="20" cy="22" r="3.5" fill="#0071E3" class="pulse-dot" />
+    <text x="30" y="26" class="badge">03 · LANGGRAPH WAR ROOM</text>
+    <text x="18" y="48" class="title">3-Agent Deterministic Triage</text>
+    <text x="18" y="70" class="sub">1. Perception Analyst (UAV + Gemini)</text>
+    <text x="18" y="88" class="sub">2. Spatial Reasoner (SAR + ETAs)</text>
+    <text x="18" y="106" class="sub">3. Dispatch Commander (45/30/25)</text>
+    <line x1="18" y1="120" x2="260" y2="120" stroke="rgba(255,255,255,0.08)" />
+    <text x="18" y="138" class="sub">Groq openai/gpt-oss-120b + Open-Meteo</text>
+    <text x="18" y="152" class="sub">Zero Double-Booking · NavIC $IRNSS</text>
+  </g>
+
+  <!-- Animated Connector Line: Middle -> Right -->
+  <path class="flow-line" d="M 602 195 L 688 195" />
+  <polygon points="684,189 696,195 684,201" fill="#0071E3" />
+
+  <!-- Node 4: Tactical Command UI & Cloud Run -->
+  <g transform="translate(698, 102)">
+    <rect class="card" width="234" height="186" />
+    <circle cx="20" cy="22" r="3.5" fill="#10B981" class="pulse-dot" />
+    <text x="30" y="26" class="badge">04 · COMMAND UI + CLOUD RUN</text>
+    <text x="18" y="48" class="title">Tactical Command Workbench</text>
+    <text x="18" y="72" class="sub">• VP8 EO/IR HUD + Laser Scan</text>
+    <text x="18" y="90" class="sub">• Leaflet SAR + Surge Simulator</text>
+    <text x="18" y="108" class="sub">• 45/30/25 Bars + NavIC Copy</text>
+    <text x="18" y="126" class="sub">• GeoJSON / CSV Tactical Export</text>
+    <line x1="18" y1="142" x2="216" y2="142" stroke="rgba(255,255,255,0.08)" />
+    <text x="18" y="160" class="sub">Single-Container Docker (8080)</text>
+    <text x="18" y="175" class="sub">Offline-Resilient · WCAG AA</text>
+  </g>
+</svg>
